@@ -125,6 +125,21 @@ API contract: `docs/openapi.yaml`
 | A generated number identifies an asset | The tag     | It never changes, so fixing a typo in a tag doesn't touch the asset's tasks                         | An extra column that means nothing to me | Unlikely to change             |
 | No service class until slice 3         | Add one now | Slice 1 has no rules, so it would only pass calls along. Waiting lets me see what problem it solves | Moving a few lines in slice 3            | A rule turns up before slice 3 |
 
+## Debugging practice
+
+- I find my own bugs first: what I expected, what I got, one guess at a time. After 30 minutes with no new idea, I ask, and I send what I've ruled out.
+- After each slice's rows pass, there's one bug drill: a bug is planted on a separate branch, and I get only the symptom.
+- A slice is finished when its rows pass, its drill is solved, and a test catches the drill's bug.
+
+### Bug log
+
+| Slice | Symptom                                                                   | Cause                                                                                                                                     | How I found it                                                                 | What would have caught it sooner                                               |
+| ----- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| 1     | `git status` listed `target/` and `.vscode/`, which should be ignored     | `.gitignore`, `.gitattributes` and `.mvn` are hidden files, so they were left behind when I moved the project                             | Noticed there was no `.gitignore` in the root                                  | Showing hidden files in Finder before moving anything                          |
+| 1     | Compose rejected the file: `environment.ports` must be a simple value     | `ports` and `volumes` were indented too far, so they were inside `environment`                                                            | Read the error as an address, one dot at a time                                | Running `docker compose config` before `up`                                    |
+| 1     | The database container couldn't start: port 5432 was already in use       | A PostgreSQL installed on my Mac was using it, running as a different user, `postgres`                                                    | `docker ps` and `lsof` showed nothing. Looking again across all users found it | Using `sudo` with `lsof` the first time. Without it, only my own programs show |
+| 1     | Password authentication failed for my user, though the password was right | The URL still said 5432, so the app reached the PostgreSQL installed on my Mac, which has no such login. Greenboard's database is on 5433 | Compared the port in the URL with the left side of `ports` in `compose.yaml`   | Searching the project for `5432` when I changed the port                       |
+
 ## Open questions
 
 - GB-204 (M2) clears an overdue task when it's signed off, but sign-off doesn't arrive until M3. How does a task get cleared in M2? Decide at the start of M2.

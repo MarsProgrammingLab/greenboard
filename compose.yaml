@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: mars
+      POSTGRES_PASSWORD: devpass
+      POSTGRES_DB: greenboard_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - "greenboard-data:/var/lib/postgresql/data"
+volumes:
+  "greenboard-data":
