@@ -1,0 +1,73 @@
+openapi: 3.0.3
+info:
+  title: Greenboard API
+  version: 0.1.0
+
+paths:
+  /assets:
+    post:
+      summary: Register an asset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewAsset"
+            example:
+              tag: CAR-01
+              name: Daily driver
+      responses:
+        "201":
+          description: The asset was saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+              example:
+                id: 1
+                tag: CAR-01
+                name: Daily driver
+
+  /assets/{assetId}:
+    get:
+      summary: View an asset
+      parameters:
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: The asset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+        "404":
+          description: No asset has that ID
+
+components:
+  schemas:
+    NewAsset:
+      type: object
+      required: [tag, name]
+      properties:
+        tag:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+    Asset:
+      type: object
+      required: [id, tag, name]
+      properties:
+        id:
+          type: integer
+          format: int64
+        tag:
+          type: string
+        name:
+          type: string
